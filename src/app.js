@@ -19,6 +19,8 @@ const img = new Image();
 img.src = `/Car.png`;
 img.onload = function () {
     ctx.drawImage(img, 100, 100, 36, 35);
+
+    requestAnimationFrame(gameLoop);
 };
 
 img.onerror = function () {
@@ -54,14 +56,41 @@ function drawCar() {
     ctx.save();
     ctx.translate(car.x, car.y);
     ctx.rotate(car.angle);
-    ctx.fillStyle = "#d94b4b";
     ctx.drawImage(img, -18, -17.5, 36, 35);
     ctx.restore();
 }
 function moveForward() {
     if (keys.has("w")) {
-        car.y = -2;
+        car.y -= 2;
+    }
+
+    if (keys.has("s")) {
+        car.y -= -2;
     }
 }
-moveForward();
-drawCar();
+function drawRoad() {
+    ctx.fillStyle = "#5b9654";
+    ctx.fillRect(0, 0, 480, 270);
+
+    ctx.fillStyle = "#b7ad91";
+    ctx.fillRect(160, 0, 160, 270);
+
+    ctx.fillStyle = "#45474b";
+    ctx.fillRect(168, 0, 144, 270);
+
+    ctx.fillStyle = "#e8dfbd";
+
+    for (let y = 0; y < 270; y += 24) {
+        ctx.fillRect(239, y, 2, 12);
+    }
+}
+function gameLoop() {
+    moveForward();
+
+    ctx.clearRect(0, 0, camera.width, camera.height);
+
+    drawRoad();
+    drawCar();
+
+    requestAnimationFrame(gameLoop);
+}

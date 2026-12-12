@@ -7,6 +7,15 @@ img.src = `/Car.png`;
 img.onload = function () {
     requestAnimationFrame(gameLoop);
 };
+const backCamera = {
+    x: 0,
+    y: 5.1,
+    z: 0,
+    behind: 6,
+    pitch: (20 * Math.PI) / 180,
+    followSpeed: 7,
+    focalLenght: 234,
+};
 
 img.onerror = function () {
     console.error("Failed to load image at:", img.src);
@@ -36,62 +45,59 @@ window.addEventListener("keydown", (ev) => {
 window.addEventListener("keyup", (ev) => {
     keys.delete(ev.key.toLowerCase()); // this gets the button we are pressing right know to get the current movement player is doing
 });
+
 function drawCar() {
     ctx.save();
     ctx.translate(car.x, car.y);
-    ctx.rotate(car.angle + Math.PI / 2);
-    ctx.drawImage(img, -18, -17.5, 36, 35);
+    ctx.rotate(car.angle);
+    ctx.drawImage(img, -18, -17.5, 36, 55);
     ctx.restore();
 }
-function moveCar(delta) {
+function moveCar() {
     // This  function is moving car forward and back
-    const speed = 120;
-    const forwardX = Math.sin(car.angle);
-    const forwardY = -Math.cos(car.angle);
     if (keys.has("w")) {
-        car.x += forwardX * speed * delta;
-
-        car.y += forwardY * speed * delta;
+        car.y -= 2;
     }
 
     if (keys.has("s")) {
-        car.x -= forwardX * speed * delta;
-
-        car.y -= forwardY * speed * delta;
+        car.y += 2;
     }
 }
 function drawRoad() {
     ctx.fillStyle = "#5b9654";
     ctx.fillRect(0, 0, 480, 270); // Drawing Grass
+    //Road shoulders drawing
 
     ctx.fillStyle = "#b7ad91";
-    ctx.fillRect(160, 0, 160, 270); //Drawing sideways strips
+    ctx.beginPath();
+    ctx.moveTo(218, 65);
+    ctx.lineTo(262, 65);
+    ctx.lineTo(410, 270);
+    ctx.lineTo(70, 270);
+    ctx.closePath();
+    ctx.fill();
 
     ctx.fillStyle = "#45474b";
-    ctx.fillRect(168, 0, 144, 270); //drawing asphalt road
-
-    ctx.fillStyle = "#e8dfbd";
-
-    for (let y = 0; y < 270; y += 24) {
-        ctx.fillRect(239, y, 2, 12); //drawing lines on road
-    }
+    ctx.beginPath();
+    ctx.moveTo(222, 65);
+    ctx.lineTo(258, 65);
+    ctx.lineTo(390, 270);
+    ctx.lineTo(90, 270);
+    ctx.closePath;
+    ctx.fill();
 }
-function rotateCar(delta) {
+function rotateCar() {
     if (keys.has("a")) {
-        car.angle -= 2.5 * delta;
+        car.x -= 2.5;
     }
     if (keys.has("d")) {
-        car.angle += 2.5 * delta;
+        car.x += 2.5;
     }
 }
-let lastTime = 0;
 
-function gameLoop(timestamp) {
-    const delta = Math.min((timestamp - lastTime) / 1000, 0.05);
-    lastTime = timestamp;
-
-    rotateCar(delta);
-    moveCar(delta);
+function gameLoop() {
+    rotateCar();
+    moveCar();
 
     ctx.clearRect(0, 0, camera.width, camera.height);
     drawRoad();

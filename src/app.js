@@ -12,7 +12,7 @@ const roadCanvas = {
     horizon: 95, // Where the road and sky  kisses each other
     depth: 200, // focal lenght : ) highschool physics where lens shows small and large relative to  distance
     height: 165, // Controls how quickly the road approaches bottom of the screen
-    roadHalfWidth: 400, // Half width of the road in world's unit
+    roadHalfWidth: 300, // Half width of the road in world's unit
     roadPosition: 0, // This intilizates the start position of road to make them move later
     roadSpeed: 300, // this shows the moving speed of road runs road moves actually car doesn't this is true in real life that's why on jumping you fall cuz the road moved and blahhhhhhh.
     roadSections: createRoadSections(),
@@ -83,26 +83,31 @@ function projectRoadPoint(worldX, z) {
     const distance = roadCanvas.roadPosition + (1800 - z);
     const roadCenter = roadCurve(distance);
     const cameraCenter = roadCurve(roadCanvas.roadPosition + (1800 - 180));
-    return projectPoint(worldX + roadCenter - cameraCenter, z);
+    return projectPoint(worldX + roadCenter - cameraCenter - car.worldX, z);
 }
+// Some Car properties
 
 const car = {
     x: canvas.width / 2,
     y: canvas.height - 45,
-    speed: 0,
-    frameX: 64,
-    maxSpeed: 2000,
-    acceleration: 400,
-    angle: 0,
-    velocityX: 0,
-    velocityY: 0,
-    steeringAngle: 15,
-    enginePower: 900,
-    friction: -55,
-    drag: -0.06,
-    braking: 900,
-    maxSpeedReverse: 250,
-    slipSpeed: 400,
+    worldX: 0, // Position in it's pseudo 3d world x coordinate
+    speed: 0, // current car speed (road actually iykyk)
+    wheelBase: 500, // Distance between front whell and neighbours wheel lol(ofc you know which wheel).
+    frameX: 64, // current car sprite frame default
+    maxSpeed: 2000, // Highest you can rizz with you driving
+    acceleration: 400, // The rate of rizzing on per unit time(sometimes I dream of saving this world saving everyone with bare hands -- mr robot lmao)
+    angle: 0, // Car angle
+    velocityX: 0, // I like physics in reels not in real
+    velocityY: 0, // again physics
+    steeringAngle: 0, // The angle at which trying to rizz the road by your car
+    maxSteeringAngle: 0.15, // max angel at which you can rizz the road with car
+    steeringResponse: 20, // How fast your rizz angle works for road
+    enginePower: 900, // Power of your rizzing source
+    friction: -55, // The aura minus you gets naturally from road
+    drag: -0.06, //  sliding on curves : ) be gentle
+    braking: 900, // stop rizzing
+    maxSpeedReverse: 250, // go back
+    slipSpeed: 400, // gliding on curves warning you again to be gentle
 };
 function updateSpeed(deltaTime) {
     if (keys.has("w")) {
@@ -113,6 +118,10 @@ function updateSpeed(deltaTime) {
         car.speed -= car.braking * deltaTime;
     }
     car.speed = Math.max(0, Math.min(car.maxSpeed, car.speed));
+}
+function UpdateCarPosition() {
+    const carProjection = projectPoint(car.worldX, camera.position);
+    car.x = carProjection.x;
 }
 
 // ========= This function registers the keys=====
@@ -130,8 +139,8 @@ function moveRoad(deltaTime) {
 // ===================ENDS===============================
 // ============ This Draws the CAR ==================
 function drawCar() {
-    const carWidth = 80;
-    const carHeight = 45;
+    const carWidth = 85;
+    const carHeight = 50;
     ctx.save();
     ctx.drawImage(
         img,
@@ -201,7 +210,7 @@ function drawingRoadSegments(zNear, zFar, halfWidth, color, shoulderColor) {
 
 // Creates the sequence of roads line by line ( remember it doesn't calculate it just creates new segmenets by calling drawingRoadSegments with new values)
 function generateRoad() {
-    const segmentLength = 50;
+    const segmentLength = 40;
     const roadOffset = roadCanvas.roadPosition % segmentLength;
     for (let z = 1800; z > 180; z -= segmentLength) {
         const zFar = z - roadOffset;
@@ -230,19 +239,23 @@ function drawEnviroment() {
 }
 // ======= This function steers the car in left right just doesn't changes car looks for now =========
 function steerCar(deltaTime) {
-    const streeringSpeed = 180;
+    let targetSteering = 0;
 
     if (keys.has("a")) {
-        car.x -= streeringSpeed * deltaTime;
+        targetSteering = -car.maxSteeringAngle;
         car.frameX = 0;
-        console.log(car.frameX);
     } else if (keys.has("d")) {
-        car.x += streeringSpeed * deltaTime;
+        targetSteering = car.maxSteeringAngle;
         car.frameX = 128;
     } else {
         car.frameX = 64;
     }
-    car.x = Math.max(105, Math.min(375, car.x));
+    // This rolls towards the direction of  car handle rolling
+    car.steeringAngle +=
+        (targetSteering - car.steeringAngle) * car.steeringResponse * deltaTime;
+    const turnRate = (car.speed / car.wheelBase) * Math.tan(car.steeringAngle);
+    car.angle += turnRate * deltaTime;
+    car.worldX += car.speed * Math.sin(car.angle) * deltaTime;
 }
 // ================ ENDS ================
 let lastTime = 0;
@@ -250,6 +263,7 @@ function gameLoop(timestamp) {
     const deltaTime = Math.min((timestamp - lastTime) / 1000, 0.05);
     updateSpeed(deltaTime);
     steerCar(deltaTime);
+    UpdateCarPosition();
     moveRoad(deltaTime);
     lastTime = timestamp;
     ctx.clearRect(0, 0, canvas.width, canvas.height);

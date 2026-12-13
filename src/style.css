@@ -4,6 +4,7 @@
     box-sizing: border-box;
 }
 canvas {
+    background-color: color(#87ceeb);
     display: block;
     width: 100vw;
     height: 100vh;

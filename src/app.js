@@ -1,29 +1,22 @@
-const camera = document.getElementById("camera");
-const ctx = camera.getContext("2d");
-camera.width = 480;
-camera.height = 270;
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = 480;
+canvas.height = 270;
 const img = new Image();
-img.src = `/Car.png`;
+img.src = `Car.png`;
 img.onload = function () {
     requestAnimationFrame(gameLoop);
 };
-const backCamera = {
-    x: 0,
-    y: 5.1,
-    z: 0,
-    behind: 6,
-    pitch: (20 * Math.PI) / 180,
-    followSpeed: 7,
-    focalLenght: 234,
-};
-
-img.onerror = function () {
-    console.error("Failed to load image at:", img.src);
+const roadCanvas = {
+    horizon: 65, // Where the road and sky lookks like they kissed each other
+    depth: 180, // focal lenght : ) highschool physics where lens shows small and large relative to  distance
+    height: 205, // Controls how quickly the road approaches bottom of the screen
+    roadHalfWidth: 150, // Half width of the road in world's unit
 };
 
 const car = {
-    x: 240,
-    y: 135,
+    x: canvas.width / 2,
+    y: canvas.height - 45,
     angle: 0,
     velocityX: 0,
     velocityY: 0,
@@ -34,10 +27,8 @@ const car = {
     braking: -450,
     maxSpeedReverse: 250,
     slipSpeed: 400,
-    tractionFast: 2.5,
-    tractionSlow: 10,
-    wheelBase: 65,
 };
+// ========= This function registers the keys=====
 const keys = new Set();
 window.addEventListener("keydown", (ev) => {
     keys.add(ev.key.toLowerCase());
@@ -46,12 +37,26 @@ window.addEventListener("keyup", (ev) => {
     keys.delete(ev.key.toLowerCase()); // this gets the button we are pressing right know to get the current movement player is doing
 });
 
+// ===================ENDS===============================
+// ============ This Draws the CAR ==================
 function drawCar() {
     ctx.save();
     ctx.translate(car.x, car.y);
     ctx.rotate(car.angle);
-    ctx.drawImage(img, -18, -17.5, 36, 55);
+    ctx.drawImage(img, -30, -40, 60, 60);
     ctx.restore();
+}
+// ============= This moves the car==========
+
+function projectPoint(worldX, z) {
+    const scale = roadCanvas.depth / z; // This calculates scale using magnification formula here Z is the distance from the eye
+    const screenX = canvas.width / 2 + worldX * scale;
+    const screenY = roadCanvas.horizon + roadCanvas.height * scale;
+    return {
+        x: screenX,
+        y: screenY,
+        scale: scale,
+    };
 }
 function moveCar() {
     // This  function is moving car forward and back
@@ -63,11 +68,11 @@ function moveCar() {
         car.y += 2;
     }
 }
-function drawRoad() {
-    ctx.fillStyle = "#5b9654";
-    ctx.fillRect(0, 0, 480, 270); // Drawing Grass
+// =========== ENDS ================
+function drawEnviroment() {
+    ctx.fillStyle = "#87ceeb";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     //Road shoulders drawing
-
     ctx.fillStyle = "#b7ad91";
     ctx.beginPath();
     ctx.moveTo(218, 65);
@@ -76,15 +81,31 @@ function drawRoad() {
     ctx.lineTo(70, 270);
     ctx.closePath();
     ctx.fill();
-
+    // ====== This is creating of asphalt road ==============
     ctx.fillStyle = "#45474b";
     ctx.beginPath();
     ctx.moveTo(222, 65);
     ctx.lineTo(258, 65);
     ctx.lineTo(390, 270);
     ctx.lineTo(90, 270);
-    ctx.closePath;
+    ctx.closePath();
     ctx.fill();
+    // ============================================
+
+    ctx.fillStyle = "#e8dfbd";
+    for (let i = 0; i < 8; i++) {
+        const t = i / 8;
+        const y = 65 + t * 205;
+        const nextY = y + 4 + t * 10;
+        const width = 1 + t * 3;
+        ctx.beginPath();
+        ctx.moveTo(240 - width / 2, y);
+        ctx.lineTo(240 + width / 2, y);
+        ctx.lineTo(240 + width / 2, nextY);
+        ctx.lineTo(240 - width / 2, nextY);
+        ctx.closePath();
+        ctx.fill();
+    }
 }
 function rotateCar() {
     if (keys.has("a")) {
@@ -99,9 +120,12 @@ function gameLoop() {
     rotateCar();
     moveCar();
 
-    ctx.clearRect(0, 0, camera.width, camera.height);
-    drawRoad();
-    drawCar();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const farPoint = projectPoint(0, 1800);
+    const nearPoint = projectPoint(0, 180);
 
+    drawEnviroment();
+
+    drawCar();
     requestAnimationFrame(gameLoop);
 }

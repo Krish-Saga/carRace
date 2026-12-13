@@ -3,18 +3,25 @@ const ctx = canvas.getContext("2d");
 canvas.width = 480;
 canvas.height = 270;
 const img = new Image();
-img.src = `ferrari_rear.png`;
+ctx.imageSmoothingEnabled = false;
+img.src = `black-car.png`;
 img.onload = function () {
     requestAnimationFrame(gameLoop);
 };
 const roadCanvas = {
-    horizon: 65, // Where the road and sky  kisses each other
-    depth: 180, // focal lenght : ) highschool physics where lens shows small and large relative to  distance
-    height: 205, // Controls how quickly the road approaches bottom of the screen
+    horizon: 95, // Where the road and sky  kisses each other
+    depth: 200, // focal lenght : ) highschool physics where lens shows small and large relative to  distance
+    height: 165, // Controls how quickly the road approaches bottom of the screen
     roadHalfWidth: 400, // Half width of the road in world's unit
     roadPosition: 0, // This intilizates the start position of road to make them move later
     roadSpeed: 300, // this shows the moving speed of road runs road moves actually car doesn't this is true in real life that's why on jumping you fall cuz the road moved and blahhhhhhh.
     roadSections: createRoadSections(),
+};
+const camera = {
+    position: 180,
+    areaAhead: 1620,
+    x: 0,
+    angle: 0,
 };
 // This gets the length of last section
 roadCanvas.trackLength =
@@ -127,6 +134,10 @@ function drawCar() {
     ctx.save();
     ctx.drawImage(
         img,
+        64,
+        0,
+        64,
+        32,
         car.x - carWidth / 2,
         car.y - carHeight / 2,
         carWidth,

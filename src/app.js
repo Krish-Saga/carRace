@@ -11,7 +11,7 @@ const roadCanvas = {
     horizon: 65, // Where the road and sky lookks like they kissed each other
     depth: 180, // focal lenght : ) highschool physics where lens shows small and large relative to  distance
     height: 205, // Controls how quickly the road approaches bottom of the screen
-    roadHalfWidth: 150, // Half width of the road in world's unit
+    roadHalfWidth: 400, // Half width of the road in world's unit
     roadPosition: 0, // This intilizates the start position of road to make them move later
     roadSpeed: 300, // this shows the moving speed of road runs road moves actually car doesn't this is true in real life that's why on jumping you fall cuz the road moved and blahhhhhhh.
 };
@@ -117,8 +117,8 @@ function generateRoad() {
         const roadColor = "#45474b";
         const shoulderColor = alternateRoadSegment ? "white" : "red";
         drawingRoadSegments(
-            zFar,
             zNear,
+            zFar,
             roadCanvas.roadHalfWidth,
             roadColor,
             shoulderColor,

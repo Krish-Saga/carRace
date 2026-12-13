@@ -3,12 +3,12 @@ const ctx = canvas.getContext("2d");
 canvas.width = 480;
 canvas.height = 270;
 const img = new Image();
-img.src = `Car.png`;
+img.src = `ferrari_rear.png`;
 img.onload = function () {
     requestAnimationFrame(gameLoop);
 };
 const roadCanvas = {
-    horizon: 65, // Where the road and sky lookks like they kissed each other
+    horizon: 65, // Where the road and sky  kisses each other
     depth: 180, // focal lenght : ) highschool physics where lens shows small and large relative to  distance
     height: 205, // Controls how quickly the road approaches bottom of the screen
     roadHalfWidth: 400, // Half width of the road in world's unit
@@ -19,6 +19,9 @@ const roadCanvas = {
 const car = {
     x: canvas.width / 2,
     y: canvas.height - 45,
+    speed: 0,
+    maxSpeed: 3000,
+    acceleration: 800,
     angle: 0,
     velocityX: 0,
     velocityY: 0,
@@ -26,10 +29,21 @@ const car = {
     enginePower: 900,
     friction: -55,
     drag: -0.06,
-    braking: -450,
+    braking: 600,
     maxSpeedReverse: 250,
     slipSpeed: 400,
 };
+function updateSpeed(deltaTime) {
+    if (keys.has("w")) {
+        car.speed += car.acceleration * deltaTime;
+    }
+
+    if (keys.has("s")) {
+        car.speed -= car.braking * deltaTime;
+    }
+    car.speed = Math.max(0, Math.min(car.maxSpeed, car.speed));
+}
+
 // ========= This function registers the keys=====
 const keys = new Set();
 window.addEventListener("keydown", (ev) => {
@@ -39,19 +53,26 @@ window.addEventListener("keyup", (ev) => {
     keys.delete(ev.key.toLowerCase()); // this gets the button we are pressing right know to get the current movement player is doing
 });
 function moveRoad(deltaTime) {
-    roadCanvas.roadPosition += roadCanvas.roadSpeed * deltaTime;
+    roadCanvas.roadPosition += car.speed * deltaTime;
 }
 
 // ===================ENDS===============================
 // ============ This Draws the CAR ==================
 function drawCar() {
+    const carWidth = 80;
+    const carHeight = 45;
     ctx.save();
-    ctx.translate(car.x, car.y);
-    ctx.drawImage(img, -30, -30, 60, 60);
+    ctx.drawImage(
+        img,
+        car.x - carWidth / 2,
+        car.y - carHeight / 2,
+        carWidth,
+        carHeight,
+    );
     ctx.restore();
 }
 // ============= This moves the car==========
-// This also converts world coordinates into canvas coordinates
+// This also converts  world coordinates into canvas coordinates
 
 function projectPoint(worldX, z) {
     const scale = roadCanvas.depth / z; // This calculates scale using magnification formula here Z is the distance from the eye
@@ -132,7 +153,7 @@ function drawEnviroment() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     generateRoad();
 }
-// ======= This function strees the car in left right just doesn't changes car looks for now =========
+// ======= This function steers the car in left right just doesn't changes car looks for now =========
 function steerCar(deltaTime) {
     const streeringSpeed = 180;
 
@@ -148,6 +169,7 @@ function steerCar(deltaTime) {
 let lastTime = 0;
 function gameLoop(timestamp) {
     const deltaTime = Math.min((timestamp - lastTime) / 1000, 0.05);
+    updateSpeed(deltaTime);
     steerCar(deltaTime);
     moveRoad(deltaTime);
     lastTime = timestamp;

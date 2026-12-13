@@ -15,13 +15,22 @@ const roadCanvas = {
     roadPosition: 0, // This intilizates the start position of road to make them move later
     roadSpeed: 300, // this shows the moving speed of road runs road moves actually car doesn't this is true in real life that's why on jumping you fall cuz the road moved and blahhhhhhh.
 };
+function roadCurve(z) {
+    const progress = (1800 - z) / (1800 - 180);
+    const curve = Math.sin(progress * Math.PI * 1.5) * 100;
+    return curve;
+}
+function projectRoadPoint(worldX, z) {
+    const roadCenter = roadCurve(z);
+    return projectPoint(worldX + roadCenter, z);
+}
 
 const car = {
     x: canvas.width / 2,
     y: canvas.height - 45,
     speed: 0,
-    maxSpeed: 3000,
-    acceleration: 800,
+    maxSpeed: 2000,
+    acceleration: 400,
     angle: 0,
     velocityX: 0,
     velocityY: 0,
@@ -29,7 +38,7 @@ const car = {
     enginePower: 900,
     friction: -55,
     drag: -0.06,
-    braking: 600,
+    braking: 900,
     maxSpeedReverse: 250,
     slipSpeed: 400,
 };
@@ -102,11 +111,11 @@ function drawingRoadPolygon(nearLeft, nearRight, farLeft, farRight, color) {
 // This calculates the four corners of each segment you see on road
 function drawingRoadSegments(zNear, zFar, halfWidth, color, shoulderColor) {
     // This is calculating the shoulder corners
-    const shoulderLeftNear = projectPoint(-halfWidth - 12, zNear);
-    const shoulderRightNear = projectPoint(halfWidth + 12, zNear);
-    const shoulderLeftFar = projectPoint(-halfWidth - 12, zFar);
+    const shoulderLeftNear = projectRoadPoint(-halfWidth - 12, zNear);
+    const shoulderRightNear = projectRoadPoint(halfWidth + 12, zNear);
+    const shoulderLeftFar = projectRoadPoint(-halfWidth - 12, zFar);
 
-    const shoulderRightFar = projectPoint(halfWidth + 12, zFar);
+    const shoulderRightFar = projectRoadPoint(halfWidth + 12, zFar);
     drawingRoadPolygon(
         shoulderLeftNear,
         shoulderRightNear,
@@ -114,11 +123,11 @@ function drawingRoadSegments(zNear, zFar, halfWidth, color, shoulderColor) {
         shoulderRightFar,
         shoulderColor,
     );
-    const nearLeft = projectPoint(-halfWidth, zNear);
-    const nearRight = projectPoint(halfWidth, zNear);
+    const nearLeft = projectRoadPoint(-halfWidth, zNear);
+    const nearRight = projectRoadPoint(halfWidth, zNear);
 
-    const farLeft = projectPoint(-halfWidth, zFar);
-    const farRight = projectPoint(halfWidth, zFar);
+    const farLeft = projectRoadPoint(-halfWidth, zFar);
+    const farRight = projectRoadPoint(halfWidth, zFar);
 
     drawingRoadPolygon(nearLeft, nearRight, farLeft, farRight, color);
 }

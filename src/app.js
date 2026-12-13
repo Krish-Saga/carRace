@@ -12,6 +12,8 @@ const roadCanvas = {
     depth: 180, // focal lenght : ) highschool physics where lens shows small and large relative to  distance
     height: 205, // Controls how quickly the road approaches bottom of the screen
     roadHalfWidth: 150, // Half width of the road in world's unit
+    roadPosition: 0, // This intilizates the start position of road to make them move later
+    roadSpeed: 300, // this shows the moving speed of road runs road moves actually car doesn't this is true in real life that's why on jumping you fall cuz the road moved and blahhhhhhh.
 };
 
 const car = {
@@ -36,6 +38,9 @@ window.addEventListener("keydown", (ev) => {
 window.addEventListener("keyup", (ev) => {
     keys.delete(ev.key.toLowerCase()); // this gets the button we are pressing right know to get the current movement player is doing
 });
+function moveRoad(deltaTime) {
+    roadCanvas.roadPosition += roadCanvas.roadSpeed * deltaTime;
+}
 
 // ===================ENDS===============================
 // ============ This Draws the CAR ==================
@@ -101,19 +106,23 @@ function drawingRoadSegments(zNear, zFar, halfWidth, color, shoulderColor) {
 // Creates the sequence of roads line by line ( remember it doesn't calculate it just creates new segmenets by calling drawingRoadSegments with new values)
 function generateRoad() {
     const segmentLength = 40;
-    let segmenetIndex = 0;
+    const roadOffset = roadCanvas.roadPosition % segmentLength;
     for (let z = 1800; z > 180; z -= segmentLength) {
+        const zFar = z - roadOffset;
+        const zNear = zFar - segmentLength;
+        let segmenetIndex = Math.floor(
+            (z - roadOffset + roadCanvas.roadPosition) / segmentLength,
+        );
         const alternateRoadSegment = Math.floor(segmenetIndex / 3) % 2;
         const roadColor = "#45474b";
         const shoulderColor = alternateRoadSegment ? "white" : "red";
         drawingRoadSegments(
-            z - segmentLength,
-            z,
+            zFar,
+            zNear,
             roadCanvas.roadHalfWidth,
             roadColor,
             shoulderColor,
         );
-        segmenetIndex++;
     }
 }
 // This is calling generates road to actually generating road haha : ) lol
@@ -140,6 +149,7 @@ let lastTime = 0;
 function gameLoop(timestamp) {
     const deltaTime = Math.min((timestamp - lastTime) / 1000, 0.05);
     steerCar(deltaTime);
+    moveRoad(deltaTime);
     lastTime = timestamp;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawEnviroment();

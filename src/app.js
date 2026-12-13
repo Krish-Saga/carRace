@@ -90,6 +90,7 @@ const car = {
     x: canvas.width / 2,
     y: canvas.height - 45,
     speed: 0,
+    frameX: 64,
     maxSpeed: 2000,
     acceleration: 400,
     angle: 0,
@@ -134,7 +135,7 @@ function drawCar() {
     ctx.save();
     ctx.drawImage(
         img,
-        64,
+        car.frameX,
         0,
         64,
         32,
@@ -233,9 +234,13 @@ function steerCar(deltaTime) {
 
     if (keys.has("a")) {
         car.x -= streeringSpeed * deltaTime;
-    }
-    if (keys.has("d")) {
+        car.frameX = 0;
+        console.log(car.frameX);
+    } else if (keys.has("d")) {
         car.x += streeringSpeed * deltaTime;
+        car.frameX = 128;
+    } else {
+        car.frameX = 64;
     }
     car.x = Math.max(105, Math.min(375, car.x));
 }

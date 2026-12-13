@@ -58,6 +58,32 @@ function projectPoint(worldX, z) {
         scale: scale,
     };
 }
+function drawingRoadSegments(zNear, zFar, halfWidth, color) {
+    const nearLeft = projectPoint(-halfWidth, zNear);
+    const nearRight = projectPoint(halfWidth, zNear);
+    const farLeft = projectPoint(-halfWidth, zFar);
+
+    const farRight = projectPoint(halfWidth, zFar);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(farLeft.x, farLeft.y);
+    ctx.lineTo(farRight.x, farRight.y);
+    ctx.lineTo(nearRight.x, nearRight.y);
+    ctx.lineTo(nearLeft.x, nearLeft.y);
+    ctx.closePath();
+    ctx.fill();
+}
+function generateRoad() {
+    const segmentLength = 40;
+    for (let z = 1800; z > 180; z -= segmentLength) {
+        drawingRoadSegments(
+            z - segmentLength,
+            z,
+            roadCanvas.roadHalfWidth,
+            "#45474b",
+        );
+    }
+}
 function moveCar() {
     // This  function is moving car forward and back
     if (keys.has("w")) {
@@ -72,40 +98,40 @@ function moveCar() {
 function drawEnviroment() {
     ctx.fillStyle = "#87ceeb";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    //Road shoulders drawing
-    ctx.fillStyle = "#b7ad91";
-    ctx.beginPath();
-    ctx.moveTo(218, 65);
-    ctx.lineTo(262, 65);
-    ctx.lineTo(410, 270);
-    ctx.lineTo(70, 270);
-    ctx.closePath();
-    ctx.fill();
-    // ====== This is creating of asphalt road ==============
-    ctx.fillStyle = "#45474b";
-    ctx.beginPath();
-    ctx.moveTo(222, 65);
-    ctx.lineTo(258, 65);
-    ctx.lineTo(390, 270);
-    ctx.lineTo(90, 270);
-    ctx.closePath();
-    ctx.fill();
-    // ============================================
-
-    ctx.fillStyle = "#e8dfbd";
-    for (let i = 0; i < 8; i++) {
-        const t = i / 8;
-        const y = 65 + t * 205;
-        const nextY = y + 4 + t * 10;
-        const width = 1 + t * 3;
-        ctx.beginPath();
-        ctx.moveTo(240 - width / 2, y);
-        ctx.lineTo(240 + width / 2, y);
-        ctx.lineTo(240 + width / 2, nextY);
-        ctx.lineTo(240 - width / 2, nextY);
-        ctx.closePath();
-        ctx.fill();
-    }
+    generateRoad();
+    // ctx.fillStyle = "#b7ad91";
+    // ctx.beginPath();
+    // ctx.moveTo(218, 65);
+    // ctx.lineTo(262, 65);
+    // ctx.lineTo(410, 270);
+    // ctx.lineTo(70, 270);
+    // ctx.closePath();
+    // ctx.fill();
+    // // ====== This is creating of asphalt road ==============
+    // ctx.fillStyle = "#45474b";
+    // ctx.beginPath();
+    // ctx.moveTo(222, 65);
+    // ctx.lineTo(258, 65);
+    // ctx.lineTo(390, 270);
+    // ctx.lineTo(90, 270);
+    // ctx.closePath();
+    // ctx.fill();
+    // // ============================================
+    //
+    // ctx.fillStyle = "#e8dfbd";
+    // for (let i = 0; i < 8; i++) {
+    //     const t = i / 8;
+    //     const y = 65 + t * 205;
+    //     const nextY = y + 4 + t * 10;
+    //     const width = 1 + t * 3;
+    //     ctx.beginPath();
+    //     ctx.moveTo(240 - width / 2, y);
+    //     ctx.lineTo(240 + width / 2, y);
+    //     ctx.lineTo(240 + width / 2, nextY);
+    //     ctx.lineTo(240 - width / 2, nextY);
+    //     ctx.closePath();
+    //     ctx.fill();
+    // }
 }
 function rotateCar() {
     if (keys.has("a")) {
@@ -123,7 +149,6 @@ function gameLoop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const farPoint = projectPoint(0, 1800);
     const nearPoint = projectPoint(0, 180);
-
     drawEnviroment();
 
     drawCar();

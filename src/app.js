@@ -42,11 +42,11 @@ window.addEventListener("keyup", (ev) => {
 function drawCar() {
     ctx.save();
     ctx.translate(car.x, car.y);
-    ctx.rotate(car.angle);
-    ctx.drawImage(img, -30, -40, 60, 60);
+    ctx.drawImage(img, -30, -30, 60, 60);
     ctx.restore();
 }
 // ============= This moves the car==========
+// This also converts world coordinates into canvas coordinates
 
 function projectPoint(worldX, z) {
     const scale = roadCanvas.depth / z; // This calculates scale using magnification formula here Z is the distance from the eye
@@ -58,12 +58,10 @@ function projectPoint(worldX, z) {
         scale: scale,
     };
 }
-function drawingRoadSegments(zNear, zFar, halfWidth, color) {
-    const nearLeft = projectPoint(-halfWidth, zNear);
-    const nearRight = projectPoint(halfWidth, zNear);
-    const farLeft = projectPoint(-halfWidth, zFar);
 
-    const farRight = projectPoint(halfWidth, zFar);
+// ==================== ENDS===============
+// ======= Road polygon drawing function
+function drawingRoadPolygon(nearLeft, nearRight, farLeft, farRight, color) {
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.moveTo(farLeft.x, farLeft.y);
@@ -73,84 +71,78 @@ function drawingRoadSegments(zNear, zFar, halfWidth, color) {
     ctx.closePath();
     ctx.fill();
 }
+// ================ ENDS==================
+
+// This calculates the four corners of each segment you see on road
+function drawingRoadSegments(zNear, zFar, halfWidth, color, shoulderColor) {
+    // This is calculating the shoulder corners
+    const shoulderLeftNear = projectPoint(-halfWidth - 12, zNear);
+    const shoulderRightNear = projectPoint(halfWidth + 12, zNear);
+    const shoulderLeftFar = projectPoint(-halfWidth - 12, zFar);
+
+    const shoulderRightFar = projectPoint(halfWidth + 12, zFar);
+    drawingRoadPolygon(
+        shoulderLeftNear,
+        shoulderRightNear,
+        shoulderLeftFar,
+        shoulderRightFar,
+        shoulderColor,
+    );
+    const nearLeft = projectPoint(-halfWidth, zNear);
+    const nearRight = projectPoint(halfWidth, zNear);
+
+    const farLeft = projectPoint(-halfWidth, zFar);
+    const farRight = projectPoint(halfWidth, zFar);
+
+    drawingRoadPolygon(nearLeft, nearRight, farLeft, farRight, color);
+}
+// ==================== ENDS===============
+
+// Creates the sequence of roads line by line ( remember it doesn't calculate it just creates new segmenets by calling drawingRoadSegments with new values)
 function generateRoad() {
     const segmentLength = 40;
+    let segmenetIndex = 0;
     for (let z = 1800; z > 180; z -= segmentLength) {
+        const alternateRoadSegment = Math.floor(segmenetIndex / 3) % 2;
+        const roadColor = "#45474b";
+        const shoulderColor = alternateRoadSegment ? "white" : "red";
         drawingRoadSegments(
             z - segmentLength,
             z,
             roadCanvas.roadHalfWidth,
-            "#45474b",
+            roadColor,
+            shoulderColor,
         );
+        segmenetIndex++;
     }
 }
-function moveCar() {
-    // This  function is moving car forward and back
-    if (keys.has("w")) {
-        car.y -= 2;
-    }
-
-    if (keys.has("s")) {
-        car.y += 2;
-    }
-}
+// This is calling generates road to actually generating road haha : ) lol
 // =========== ENDS ================
 function drawEnviroment() {
     ctx.fillStyle = "#87ceeb";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     generateRoad();
-    // ctx.fillStyle = "#b7ad91";
-    // ctx.beginPath();
-    // ctx.moveTo(218, 65);
-    // ctx.lineTo(262, 65);
-    // ctx.lineTo(410, 270);
-    // ctx.lineTo(70, 270);
-    // ctx.closePath();
-    // ctx.fill();
-    // // ====== This is creating of asphalt road ==============
-    // ctx.fillStyle = "#45474b";
-    // ctx.beginPath();
-    // ctx.moveTo(222, 65);
-    // ctx.lineTo(258, 65);
-    // ctx.lineTo(390, 270);
-    // ctx.lineTo(90, 270);
-    // ctx.closePath();
-    // ctx.fill();
-    // // ============================================
-    //
-    // ctx.fillStyle = "#e8dfbd";
-    // for (let i = 0; i < 8; i++) {
-    //     const t = i / 8;
-    //     const y = 65 + t * 205;
-    //     const nextY = y + 4 + t * 10;
-    //     const width = 1 + t * 3;
-    //     ctx.beginPath();
-    //     ctx.moveTo(240 - width / 2, y);
-    //     ctx.lineTo(240 + width / 2, y);
-    //     ctx.lineTo(240 + width / 2, nextY);
-    //     ctx.lineTo(240 - width / 2, nextY);
-    //     ctx.closePath();
-    //     ctx.fill();
-    // }
 }
-function rotateCar() {
+// ======= This function strees the car in left right just doesn't changes car looks for now =========
+function steerCar(deltaTime) {
+    const streeringSpeed = 180;
+
     if (keys.has("a")) {
-        car.x -= 2.5;
+        car.x -= streeringSpeed * deltaTime;
     }
     if (keys.has("d")) {
-        car.x += 2.5;
+        car.x += streeringSpeed * deltaTime;
     }
+    car.x = Math.max(105, Math.min(375, car.x));
 }
-
-function gameLoop() {
-    rotateCar();
-    moveCar();
-
+// ================ ENDS ================
+let lastTime = 0;
+function gameLoop(timestamp) {
+    const deltaTime = Math.min((timestamp - lastTime) / 1000, 0.05);
+    steerCar(deltaTime);
+    lastTime = timestamp;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const farPoint = projectPoint(0, 1800);
-    const nearPoint = projectPoint(0, 180);
     drawEnviroment();
-
     drawCar();
     requestAnimationFrame(gameLoop);
 }

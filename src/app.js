@@ -14,15 +14,51 @@ const roadCanvas = {
     roadHalfWidth: 400, // Half width of the road in world's unit
     roadPosition: 0, // This intilizates the start position of road to make them move later
     roadSpeed: 300, // this shows the moving speed of road runs road moves actually car doesn't this is true in real life that's why on jumping you fall cuz the road moved and blahhhhhhh.
+    roadSections: createRoadSections(),
 };
-function roadCurve(z) {
-    const progress = (1800 - z) / (1800 - 180);
-    const curve = Math.sin(progress * Math.PI * 1.5) * 100;
-    return curve;
+// ========== This function creates road sections with curves ============
+function createRoadSections() {
+    const sections = [];
+    let distance = 0;
+    let currentX = 0;
+    for (let i = 0; i < 100; i++) {
+        const length = 400 + Math.random() * 700;
+        let shift = (Math.random() - 0.5) * 600;
+        if (currentX > -250) {
+            shift = -Math.random() * 300;
+        }
+        if (currentX < -250) {
+            shift = Math.random() * 300;
+        }
+        sections.push({
+            start: distance,
+            length: length,
+            startX: currentX,
+            shift: shift,
+        });
+        currentX += shift;
+        distance += length;
+    }
+    return sections;
+}
+// ============= Ends =================
+
+function roadCurve(distance) {
+    for (const section of roadCanvas.roadSections) {
+        const sectionEnd = section.start + section.length;
+        if (distance >= section.start && distance <= sectionEnd) {
+            const progress = (distance - section.start) / section.length;
+            const smooth = progress * progress * (3 - 2 * progress);
+            return section.startX + section.shift * smooth;
+        }
+    }
+    return 0;
 }
 function projectRoadPoint(worldX, z) {
-    const roadCenter = roadCurve(z);
-    return projectPoint(worldX + roadCenter, z);
+    const distance = roadCanvas.roadPosition + (1800 - z);
+    const roadCenter = roadCurve(distance);
+    const cameraCenter = roadCurve(roadCanvas.roadPosition + (1800 - 180));
+    return projectPoint(worldX + roadCenter - cameraCenter, z);
 }
 
 const car = {

@@ -16,6 +16,11 @@ const roadCanvas = {
     roadSpeed: 300, // this shows the moving speed of road runs road moves actually car doesn't this is true in real life that's why on jumping you fall cuz the road moved and blahhhhhhh.
     roadSections: createRoadSections(),
 };
+// This gets the length of last section
+roadCanvas.trackLength =
+    roadCanvas.roadSections[roadCanvas.roadSections.length - 1].start +
+    roadCanvas.roadSections[roadCanvas.roadSections.length - 1].length;
+// ============== ENDS ==============
 // ========== This function creates road sections with curves ============
 function createRoadSections() {
     const sections = [];
@@ -39,11 +44,24 @@ function createRoadSections() {
         currentX += shift;
         distance += length;
     }
+    // This calculates the final road length so we can restart
+    const returnLength = Math.max(3000, Math.abs(currentX) * 8);
+
+    sections.push({
+        start: distance,
+        length: returnLength,
+        startX: currentX,
+        shift: -currentX,
+    });
     return sections;
 }
 // ============= Ends =================
 
 function roadCurve(distance) {
+    // This formula feels so complex but it is not looks like this and have to do this cuz of javascript it can give negative remainder so have to make sure it is positive
+    distance =
+        ((distance % roadCanvas.trackLength) + roadCanvas.trackLength) %
+        roadCanvas.trackLength;
     for (const section of roadCanvas.roadSections) {
         const sectionEnd = section.start + section.length;
         if (distance >= section.start && distance <= sectionEnd) {
@@ -171,7 +189,7 @@ function drawingRoadSegments(zNear, zFar, halfWidth, color, shoulderColor) {
 
 // Creates the sequence of roads line by line ( remember it doesn't calculate it just creates new segmenets by calling drawingRoadSegments with new values)
 function generateRoad() {
-    const segmentLength = 40;
+    const segmentLength = 50;
     const roadOffset = roadCanvas.roadPosition % segmentLength;
     for (let z = 1800; z > 180; z -= segmentLength) {
         const zFar = z - roadOffset;

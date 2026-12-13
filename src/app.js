@@ -82,8 +82,7 @@ function roadCurve(distance) {
 function projectRoadPoint(worldX, z) {
     const distance = roadCanvas.roadPosition + (1800 - z);
     const roadCenter = roadCurve(distance);
-    const cameraCenter = roadCurve(roadCanvas.roadPosition + (1800 - 180));
-    return projectPoint(worldX + roadCenter - cameraCenter - car.worldX, z);
+    return projectPoint(worldX + roadCenter - camera.x - car.worldX, z);
 }
 // Some Car properties
 
@@ -100,7 +99,7 @@ const car = {
     velocityX: 0, // I like physics in reels not in real
     velocityY: 0, // again physics
     steeringAngle: 0, // The angle at which trying to rizz the road by your car
-    maxSteeringAngle: 0.15, // max angel at which you can rizz the road with car
+    maxSteeringAngle: 0.1, // max angel at which you can rizz the road with car
     steeringResponse: 20, // How fast your rizz angle works for road
     enginePower: 900, // Power of your rizzing source
     friction: -55, // The aura minus you gets naturally from road
@@ -121,6 +120,8 @@ function updateSpeed(deltaTime) {
 }
 function UpdateCarPosition() {
     const carProjection = projectPoint(car.worldX, camera.position);
+    camera.x = car.worldX;
+    camera.angle = car.angle;
     car.x = carProjection.x;
 }
 

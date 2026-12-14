@@ -2,7 +2,11 @@ const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 canvas.width = 480;
 canvas.height = 270;
+const skyImg = new Image();
+skyImg.src = `clouds4.png`;
 const img = new Image();
+const hillImg = new Image();
+hillImg.src = `collines.png`;
 ctx.imageSmoothingEnabled = false;
 img.src = `black-car.png`;
 img.onload = function () {
@@ -33,33 +37,33 @@ function createRoadSections() {
     const sections = [];
     let distance = 0;
     let currentX = 0;
-    for (let i = 0; i < 100; i++) {
-        const length = 400 + Math.random() * 700;
-        let shift = (Math.random() - 0.5) * 600;
-        if (currentX > -250) {
-            shift = -Math.random() * 300;
-        }
-        if (currentX < -250) {
-            shift = Math.random() * 300;
-        }
+    let direction = Math.random() < 0.5 ? -1 : 1;
+    function addSection(length, shift) {
         sections.push({
             start: distance,
             length: length,
             startX: currentX,
             shift: shift,
         });
+
         currentX += shift;
         distance += length;
     }
+    for (let i = 0; i < 8; i++) {
+        // Making straight road before next curve
+        const straightLength = 1000 + Math.random() * 800;
+        addSection(straightLength, 0);
+        // Longer curves
+        const curveLength = 2600 + Math.random() * 1400;
+        const curveShift = direction * (250 + Math.random() * 180);
+        addSection(curveLength, curveShift);
+        //changing direction for the next curve : )
+        direction *= -1;
+    }
     // This calculates the final road length so we can restart
     const returnLength = Math.max(3000, Math.abs(currentX) * 8);
+    addSection(returnLength, -currentX);
 
-    sections.push({
-        start: distance,
-        length: returnLength,
-        startX: currentX,
-        shift: -currentX,
-    });
     return sections;
 }
 // ============= Ends =================
@@ -99,7 +103,7 @@ const car = {
     velocityX: 0, // I like physics in reels not in real
     velocityY: 0, // again physics
     steeringAngle: 0, // The angle at which trying to rizz the road by your car
-    maxSteeringAngle: 0.15, // max angel at which you can rizz the road with car
+    maxSteeringAngle: 0.035, // max angel at which you can rizz the road with car
     steeringResponse: 20, // How fast your rizz angle works for road
     enginePower: 900, // Power of your rizzing source
     friction: -55, // The aura minus you gets naturally from road
@@ -234,9 +238,29 @@ function generateRoad() {
 // This is calling generates road to actually generating road haha : ) lol
 // =========== ENDS ================
 function drawEnviroment() {
-    ctx.fillStyle = "#87ceeb";
+    ctx.fillStyle = "green";
+
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+
     generateRoad();
+    if (skyImg.complete) {
+        ctx.drawImage(skyImg, 0, 0, 480, 114);
+    }
+    // This generates the hills
+    if (hillImg.complete) {
+        const hillsWidth = canvas.width;
+        const horizonY =
+            roadCanvas.horizon + roadCanvas.height * (roadCanvas.depth / 1800);
+        const hillsHeight =
+            hillsWidth * (hillImg.naturalHeight / hillImg.naturalWidth) - 8;
+        ctx.drawImage(
+            hillImg,
+            0,
+            horizonY - hillsHeight + 8,
+            hillsWidth,
+            hillsHeight,
+        );
+    }
 }
 // ======= This function steers the car in left right just doesn't changes car looks for now =========
 function steerCar(deltaTime) {

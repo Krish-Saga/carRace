@@ -16,7 +16,7 @@ const roadCanvas = {
     horizon: 95, // Where the road and sky  kisses each other
     depth: 200, // focal lenght : ) highschool physics where lens shows small and large relative to  distance
     height: 165, // Controls how quickly the road approaches bottom of the screen
-    roadHalfWidth: 300, // Half width of the road in world's unit
+    roadHalfWidth: 350, // Half width of the road in world's unit
     roadPosition: 0, // This intilizates the start position of road to make them move later
     roadSpeed: 300, // this shows the moving speed of road runs road moves actually car doesn't this is true in real life that's why on jumping you fall cuz the road moved and blahhhhhhh.
     roadSections: createRoadSections(),
@@ -103,7 +103,7 @@ const car = {
     velocityX: 0, // I like physics in reels not in real
     velocityY: 0, // again physics
     steeringAngle: 0, // The angle at which trying to rizz the road by your car
-    maxSteeringAngle: 0.035, // max angel at which you can rizz the road with car
+    maxSteeringAngle: 0.5, // max angel at which you can rizz the road with car
     steeringResponse: 20, // How fast your rizz angle works for road
     enginePower: 900, // Power of your rizzing source
     friction: -55, // The aura minus you gets naturally from road
@@ -144,7 +144,7 @@ function moveRoad(deltaTime) {
 // ===================ENDS===============================
 // ============ This Draws the CAR ==================
 function drawCar() {
-    const carWidth = 85;
+    const carWidth = 100;
     const carHeight = 50;
     ctx.save();
     ctx.drawImage(
@@ -155,8 +155,8 @@ function drawCar() {
         32,
         car.x - carWidth / 2,
         car.y - carHeight / 2,
-        carWidth,
-        carHeight,
+        carWidth + 18,
+        carHeight + 18,
     );
     ctx.restore();
 }
@@ -217,7 +217,7 @@ function drawingRoadSegments(zNear, zFar, halfWidth, color, shoulderColor) {
 function generateRoad() {
     const segmentLength = 40;
     const roadOffset = roadCanvas.roadPosition % segmentLength;
-    for (let z = 1800; z > 180; z -= segmentLength) {
+    for (let z = 6600; z > 180; z -= segmentLength) {
         const zFar = z - roadOffset;
         const zNear = zFar - segmentLength;
         let segmenetIndex = Math.floor(

@@ -119,10 +119,10 @@ function updateSpeed(deltaTime) {
     car.speed = Math.max(0, Math.min(car.maxSpeed, car.speed));
 }
 function UpdateCarPosition() {
-    const carProjection = projectPoint(car.worldX, camera.position);
-    camera.x = car.worldX;
-    camera.angle = car.angle;
-    car.x = carProjection.x;
+    const cameraDistance = roadCanvas.roadPosition + (1800 - camera.position);
+    const roadCenter = roadCurve(cameraDistance);
+    camera.x = roadCenter + car.worldX;
+    car.x = canvas.width / 2;
 }
 
 // ========= This function registers the keys=====

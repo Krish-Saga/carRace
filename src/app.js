@@ -13,6 +13,8 @@ img.onload = function () {
     requestAnimationFrame(gameLoop);
 };
 const roadCanvas = {
+    zFar: 6600,
+    zNear: 180,
     horizon: 95, // Where the road and sky  kisses each other
     depth: 200, // focal lenght : ) highschool physics where lens shows small and large relative to  distance
     height: 165, // Controls how quickly the road approaches bottom of the screen
@@ -22,8 +24,8 @@ const roadCanvas = {
     roadSections: createRoadSections(),
 };
 const camera = {
-    position: 180,
-    areaAhead: 1620,
+    position: roadCanvas.zNear,
+    areaAhead: roadCanvas.zFar - roadCanvas.zNear,
     x: 0,
     angle: 0,
 };
@@ -84,7 +86,7 @@ function roadCurve(distance) {
     return 0;
 }
 function projectRoadPoint(worldX, z) {
-    const distance = roadCanvas.roadPosition + (1800 - z);
+    const distance = roadCanvas.roadPosition + (roadCanvas.zFar - z);
     const roadCenter = roadCurve(distance);
     return projectPoint(worldX + roadCenter - camera.x, z);
 }
@@ -123,7 +125,8 @@ function updateSpeed(deltaTime) {
     car.speed = Math.max(0, Math.min(car.maxSpeed, car.speed));
 }
 function UpdateCarPosition() {
-    const cameraDistance = roadCanvas.roadPosition + (1800 - camera.position);
+    const cameraDistance =
+        roadCanvas.roadPosition + (roadCanvas.zFar - camera.position);
     const roadCenter = roadCurve(cameraDistance);
     camera.x = roadCenter + car.worldX;
     car.x = canvas.width / 2;
@@ -155,7 +158,7 @@ function drawCar() {
         32,
         car.x - carWidth / 2,
         car.y - carHeight / 2,
-        carWidth + 18,
+        carWidth + 25,
         carHeight + 18,
     );
     ctx.restore();
@@ -217,7 +220,7 @@ function drawingRoadSegments(zNear, zFar, halfWidth, color, shoulderColor) {
 function generateRoad() {
     const segmentLength = 40;
     const roadOffset = roadCanvas.roadPosition % segmentLength;
-    for (let z = 6600; z > 180; z -= segmentLength) {
+    for (let z = roadCanvas.zFar; z > roadCanvas.zNear; z -= segmentLength) {
         const zFar = z - roadOffset;
         const zNear = zFar - segmentLength;
         let segmenetIndex = Math.floor(
@@ -239,28 +242,30 @@ function generateRoad() {
 // =========== ENDS ================
 function drawEnviroment() {
     ctx.fillStyle = "green";
-
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    generateRoad();
     if (skyImg.complete) {
         ctx.drawImage(skyImg, 0, 0, 480, 114);
     }
+
     // This generates the hills
     if (hillImg.complete) {
         const hillsWidth = canvas.width;
         const horizonY =
-            roadCanvas.horizon + roadCanvas.height * (roadCanvas.depth / 1800);
+            roadCanvas.horizon +
+            roadCanvas.height * (roadCanvas.depth / roadCanvas.zFar);
         const hillsHeight =
             hillsWidth * (hillImg.naturalHeight / hillImg.naturalWidth) - 8;
         ctx.drawImage(
             hillImg,
             0,
-            horizonY - hillsHeight + 8,
+            horizonY - hillsHeight,
             hillsWidth,
             hillsHeight,
         );
     }
+
+    generateRoad();
+    drawCar();
 }
 // ======= This function steers the car in left right just doesn't changes car looks for now =========
 function steerCar(deltaTime) {
@@ -293,6 +298,5 @@ function gameLoop(timestamp) {
     lastTime = timestamp;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawEnviroment();
-    drawCar();
     requestAnimationFrame(gameLoop);
 }

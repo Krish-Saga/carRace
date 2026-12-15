@@ -1,7 +1,7 @@
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
-canvas.width = 480;
-canvas.height = 270;
+canvas.width = 640;
+canvas.height = 480;
 const skyImg = new Image();
 skyImg.src = `clouds4.png`;
 const img = new Image();
@@ -15,12 +15,13 @@ img.onload = function () {
 const roadCanvas = {
     zFar: 6600,
     zNear: 180,
-    horizon: 95, // Where the road and sky  kisses each other
-    depth: 200, // focal lenght : ) highschool physics where lens shows small and large relative to  distance
+    horizon: 185, // Where the road and sky  kisses each other
+    depth: 290, // from eyeball to the location on the fake world depth
     height: 165, // Controls how quickly the road approaches bottom of the screen
-    roadHalfWidth: 350, // Half width of the road in world's unit
+    roadHalfWidth: 250, // Half width of the road in world's unit
     roadPosition: 0, // This intilizates the start position of road to make them move later
     roadSpeed: 300, // this shows the moving speed of road runs road moves actually car doesn't this is true in real life that's why on jumping you fall cuz the road moved and blahhhhhhh.
+    segmentLength: 40,
     roadSections: createRoadSections(),
 };
 const camera = {
@@ -157,9 +158,9 @@ function drawCar() {
         64,
         32,
         car.x - carWidth / 2,
-        car.y - carHeight / 2,
-        carWidth + 25,
-        carHeight + 18,
+        car.y - carHeight,
+        carWidth + 20,
+        carHeight + 25,
     );
     ctx.restore();
 }
@@ -244,7 +245,7 @@ function drawEnviroment() {
     ctx.fillStyle = "green";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (skyImg.complete) {
-        ctx.drawImage(skyImg, 0, 0, 480, 114);
+        ctx.drawImage(skyImg, 0, 0, canvas.width, roadCanvas.horizon);
     }
 
     // This generates the hills

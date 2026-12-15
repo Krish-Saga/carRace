@@ -18,9 +18,9 @@ const roadCanvas = {
     horizon: 185, // Where the road and sky  kisses each other
     depth: 290, // from eyeball to the location on the fake world depth
     height: 165, // Controls how quickly the road approaches bottom of the screen
-    roadHalfWidth: 250, // Half width of the road in world's unit
+    roadHalfWidth: 400, // Half width of the road in world's unit
     roadPosition: 0, // This intilizates the start position of road to make them move later
-    roadSpeed: 300, // this shows the moving speed of road runs road moves actually car doesn't this is true in real life that's why on jumping you fall cuz the road moved and blahhhhhhh.
+    roadSpeed: 200, // this shows the moving speed of road runs road moves actually car doesn't this is true in real life that's why on jumping you fall cuz the road moved and blahhhhhhh.
     segmentLength: 40,
     roadSections: createRoadSections(),
 };
@@ -95,7 +95,7 @@ function projectRoadPoint(worldX, z) {
 
 const car = {
     x: canvas.width / 2,
-    y: canvas.height - 45,
+    y: canvas.height,
     worldX: 0, // Position in it's pseudo 3d world x coordinate
     speed: 0, // current car speed (road actually iykyk)
     wheelBase: 500, // Distance between front whell and neighbours wheel lol(ofc you know which wheel).
@@ -148,8 +148,8 @@ function moveRoad(deltaTime) {
 // ===================ENDS===============================
 // ============ This Draws the CAR ==================
 function drawCar() {
-    const carWidth = 100;
-    const carHeight = 50;
+    const carWidth = 120;
+    const carHeight = 60;
     ctx.save();
     ctx.drawImage(
         img,
@@ -158,9 +158,9 @@ function drawCar() {
         64,
         32,
         car.x - carWidth / 2,
-        car.y - carHeight,
-        carWidth + 20,
-        carHeight + 25,
+        car.y - 3 * carHeight,
+        1.3 * carWidth,
+        1.8 * carHeight,
     );
     ctx.restore();
 }
